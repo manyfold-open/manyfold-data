@@ -260,7 +260,7 @@ describe('Manyfold Data Narra gateway integration', () => {
     const env = makeEnv({
       ADMIN_PASSWORD: 'super-secret-admin-pw',
       NARRA_AGENT_TOKEN: 'narra-live-secret-token',
-      MANYFOLD_A2A_URL: 'https://manyfold.ai/api/a2a/agt_agq66cw5uzyudifa4fuhcnaddu',
+      MANYFOLD_A2A_URL: 'https://manyfold.ai/api/a2a/agt_agrcyio6qz36rk2dadwkknbnaq',
       MANYFOLD_A2A_TOKEN: 'a2a-live-secret-token',
     });
 
