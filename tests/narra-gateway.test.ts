@@ -431,6 +431,33 @@ describe('Manyfold Data Narra gateway integration', () => {
     expect(listReply).toContain('https://data.manyfold.ai/');
   });
 
+  it('says how many it lists when the v1 list is shorter than the total (QA 2026-12-01 D4)', async () => {
+    const db = createD1();
+    for (let i = 1; i <= 8; i++) {
+      await seedVerifiedRecord(db, 'ai-hackathons', `hack_${i}`, {
+        ...findDataApp('ai-hackathons')!.example.data,
+        name: `London Agents Hackathon ${i}`,
+        deadline: `2099-11-${String(10 + i).padStart(2, '0')}`,
+        starts_on: `2099-11-${String(20 + i).padStart(2, '0')}`,
+        ends_on: `2099-11-${String(20 + i).padStart(2, '0')}`,
+      });
+    }
+    const env = makeEnv({ DB: db });
+    const room = '!dm_mfd_count:matrix.netmind.chat';
+    const ctx = { roomId: room, chatType: 'dm' as const, members: [{ matrixId: '@alice:matrix.netmind.chat', isAgent: false }], recentHistory: [] };
+
+    const ev = makeInboundEvent({ roomId: room, chatType: 'dm', text: '倫敦最近有哪些 AI 黑客松？' });
+    const reply = await fastRespondMfd(env, ev, await routeEvent(ev, ctx, MFD_AGENT_SPEC), EMPTY_MEM);
+    expect(reply).toContain('共找到 8 筆');
+    expect(reply).toContain('先列 5 筆');
+    expect(reply!.split('\n').filter((l) => l.startsWith('- '))).toHaveLength(5);
+
+    const enEv = makeInboundEvent({ roomId: room, chatType: 'dm', text: 'Any AI hackathons in London?' });
+    const enReply = await fastRespondMfd(env, enEv, await routeEvent(enEv, ctx, MFD_AGENT_SPEC), EMPTY_MEM);
+    expect(enReply).toContain('lists 8 matching');
+    expect(enReply).toContain('here are the first 5');
+  });
+
   it('filters fetchMfdUpdates to high-signal verified records and deduplicates staggered broadcasts', async () => {
     const db = createD1();
     const today = todayUtc();
