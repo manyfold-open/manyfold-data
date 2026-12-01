@@ -1373,12 +1373,15 @@ function formatRecordResults(
   usedDefaultFilter: boolean,
 ): string {
   const title = DATASET_TITLES[config.slug]?.[lang] ?? config.title;
+  // The header's count must match the list: when only some are shown, say how many (QA 2026-12-01 D4: "10 筆" over 5 lines).
+  const shown = records.length;
+  const partial = shown < total;
   const header =
     lang === 'zh-Hant'
-      ? `📊 Manyfold Data「${title}」共找到 ${total} 筆已驗證資料（今天是 ${today}${!usedDefaultFilter ? '，含歷史/已結束紀錄' : ''}）：`
+      ? `📊 Manyfold Data「${title}」共找到 ${total} 筆已驗證資料（今天是 ${today}${!usedDefaultFilter ? '，含歷史/已結束紀錄' : ''}）${partial ? `，先列 ${shown} 筆` : ''}：`
       : lang === 'zh-Hans'
-        ? `📊 Manyfold Data「${title}」共找到 ${total} 条已验证数据（今天是 ${today}${!usedDefaultFilter ? '，含历史/已结束记录' : ''}）：`
-        : `📊 Manyfold Data (${title}) lists ${total} matching verified record${total === 1 ? '' : 's'} (today is ${today}${!usedDefaultFilter ? ', including past dates' : ''}):`;
+        ? `📊 Manyfold Data「${title}」共找到 ${total} 条已验证数据（今天是 ${today}${!usedDefaultFilter ? '，含历史/已结束记录' : ''}）${partial ? `，先列 ${shown} 条` : ''}：`
+        : `📊 Manyfold Data (${title}) lists ${total} matching verified record${total === 1 ? '' : 's'} (today is ${today}${!usedDefaultFilter ? ', including past dates' : ''})${partial ? `; here are the first ${shown}` : ''}:`;
 
   const lines = [header];
   for (const rec of records) {
